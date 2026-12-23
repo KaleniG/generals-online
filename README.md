@@ -32,7 +32,8 @@ generals-online set-launcher auto
 
 `launch` needs a one-time **Launch Option** in Steam (it swaps the game's
 executable for the launcher); `generals-online launch` and `status` print the
-exact line to paste when it's missing or points at the wrong file.
+exact line to paste when it's missing or points at the wrong file. Started from
+the app grid, it tells you about such problems in a notification.
 
 The setup crashes in Wine when it changes page, because of Wine's touch-keyboard
 helper (`tabtip.exe`); the command keeps that helper from starting. Set

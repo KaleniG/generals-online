@@ -8,6 +8,7 @@
   gawk,
   gnugrep,
   gnused,
+  libnotify,
 }:
 
 # `steam` itself is not a dependency: the command talks to the Steam you
@@ -22,6 +23,7 @@ writeShellApplication {
     gawk
     gnugrep
     gnused
+    libnotify
   ];
   text = builtins.readFile ./generals-online.sh;
 

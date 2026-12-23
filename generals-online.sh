@@ -21,7 +21,20 @@ if [ -z "${GENERALS_ONLINE_KEEP_TABTIP:-}" ]; then
   export WINEDLLOVERRIDES="tabtip.exe=d${WINEDLLOVERRIDES:+;$WINEDLLOVERRIDES}"
 fi
 
-die() { echo "generals-online: $*" >&2; exit 1; }
+# Set by `launch` when it isn't run from a terminal (the app grid, the dock), where
+# nobody would see what is printed: problems are then shown as a notification too.
+NOTIFY=""
+
+notify() {
+  [ -n "$NOTIFY" ] || return 0
+  notify-send --app-name="Generals Online" --icon="steam_icon_$APPID" "$1" "$2" || true
+}
+
+die() {
+  echo "generals-online: $*" >&2
+  notify "Generals Online could not start" "$*"
+  exit 1
+}
 
 usage() {
   cat <<'USAGE'
@@ -221,6 +234,7 @@ cmd_install() {
 
   echo
   if find_launcher "$prefix" >/dev/null; then
+    rm -f "$setup" # 40+ MB, and every install downloads the latest one anyway
     echo "Done. Start it with: generals-online launch"
   else
     echo "Setup finished, but I could not find the launcher it installed."
@@ -230,6 +244,7 @@ cmd_install() {
 
 cmd_launch() {
   local prefix target
+  [ -t 2 ] || NOTIFY=1
 
   if [ "${1:-}" = "--wine" ]; then
     prefix="$(wine_prefix)"
@@ -242,7 +257,7 @@ cmd_launch() {
   # Steam runs it in its own runtime, which has working TLS (internet) and the GPU.
   if steam_option_set; then
     # Best effort: if we can tell which exe is the launcher, make sure Steam's option points at it.
-    if prefix="$(wine_prefix 2>/dev/null)" && target="$(launcher_exe "$prefix")" \
+    if prefix="$(NOTIFY=""; wine_prefix 2>/dev/null)" && target="$(launcher_exe "$prefix")" \
         && ! steam_option_points_at "$target"; then
       {
         echo "Steam's Launch Options point at a different file than the launcher I found:"
@@ -251,6 +266,8 @@ cmd_launch() {
         echo
         steam_option_line "$target"
       } >&2
+      notify "Steam's Launch Options need an update" \
+        "They point at a different file than the Generals Online launcher. Run 'generals-online status' in a terminal for the line to paste."
       exit 1
     fi
     exec steam -applaunch "$APPID"
@@ -265,12 +282,16 @@ cmd_launch() {
       echo
       steam_option_line "$target"
     } >&2
+    notify "One step left in Steam" \
+      "Zero Hour needs a Launch Option to start Generals Online. Run 'generals-online status' in a terminal for the line to paste."
   else
     {
       echo "I could not work out the launcher's .exe. List the programs in the prefix with:"
       echo "  generals-online find"
       echo "then run: generals-online set-launcher <path to the launcher .exe>"
     } >&2
+    notify "Generals Online launcher not found" \
+      "Run 'generals-online install' in a terminal, or 'generals-online find' if it is already installed."
   fi
   exit 1
 }
