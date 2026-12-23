@@ -1,7 +1,7 @@
 {
   description = "Generals Online for the Steam version of C&C Generals - Zero Hour, on Linux (Proton)";
 
-  inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+  inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
 
   outputs = { self, nixpkgs }:
     let
